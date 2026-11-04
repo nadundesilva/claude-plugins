@@ -272,6 +272,8 @@ const sectionsOfClaude = ({
     costUsd,
     rateLimit,
 }: ClaudeState): Section[] => {
+    const modelName = model?.request ?? model?.session;
+
     // Off a subscription (API key, Bedrock, Vertex) there are no windows to
     // watch, so the cost is the only figure; on one it is only a notional
     // price. Before the first API response a subscription has no windows yet
@@ -282,12 +284,12 @@ const sectionsOfClaude = ({
     return [
         {
             id: "claude-model",
-            items: model
+            items: modelName
                 ? [
                       {
                           id: "name",
                           color: TEXT_COLORS.claude.model,
-                          text: `${ICONS.claude.model} ${formatModelName(model)}`,
+                          text: `${ICONS.claude.model} ${formatModelName(modelName)}`,
                       },
                   ]
                 : [],

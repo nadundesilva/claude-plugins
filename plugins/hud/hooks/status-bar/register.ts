@@ -1,5 +1,5 @@
 import type { Register, Timer } from "claude-code";
-import { refreshClaude, refreshWorkspace } from "./data";
+import { noteRequestModel, refreshClaude, refreshWorkspace } from "./data";
 import { renderStatusBar } from "./render";
 
 const REFRESH_MS = 60_000;
@@ -54,6 +54,14 @@ export const register: Register = (on) => {
     on("session.measure", async ($, e, next) => {
         void refreshClaude($);
         return next(e);
+    });
+
+    // A subagent's requests name its own model, which is not the session's.
+    on("turn.step", async function* ($, e, next) {
+        if (e.agentId === undefined) {
+            void noteRequestModel($, e.model);
+        }
+        return yield* next(e);
     });
 
     on("tool.call", { tool: WORKSPACE_CHANGING_TOOLS }, async ($, e, next) => {

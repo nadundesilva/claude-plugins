@@ -30,6 +30,53 @@ describe("register", () => {
         );
     });
 
+    test("shows the model a request names, not the one the session was set to", async ($, on) => {
+        const engine = new TestEngine($, on);
+        // The session is set to Sonnet, while the requests go to other models.
+        const SONNET = "claude-sonnet-4-5-20250929";
+        engine.claude.model.onNextCall(new Response(SONNET));
+
+        await engine.startSession();
+        await engine.settle();
+        const view = await engine.mountStatusBar();
+        expect((await view.claudeRow()).text()).toBe(
+            "🤖 Sonnet 4.5  •  🧠 42%",
+        );
+
+        engine.claude.model.onNextCall(new Response(SONNET));
+        await engine.requestModel("claude-opus-4-5");
+        await engine.settle();
+        expect((await view.claudeRow()).text()).toBe("🤖 Opus 4.5  •  🧠 42%");
+
+        // Later reads of the session's model do not take the name back.
+        engine.claude.model.onNextCall(new Response(SONNET));
+        await engine.measureSession();
+        await engine.settle();
+        expect((await view.claudeRow()).text()).toBe("🤖 Opus 4.5  •  🧠 42%");
+
+        engine.claude.model.onNextCall(new Response(SONNET));
+        await engine.requestModel(SONNET);
+        await engine.settle();
+        expect((await view.claudeRow()).text()).toBe(
+            "🤖 Sonnet 4.5  •  🧠 42%",
+        );
+    });
+
+    test("ignores the model a subagent's request names", async ($, on) => {
+        const engine = new TestEngine($, on);
+
+        await engine.startSession();
+        await engine.settle();
+        const view = await engine.mountStatusBar();
+
+        expect((await view.claudeRow()).text()).toBe("🤖 Opus 4.5  •  🧠 42%");
+
+        await engine.requestModel("claude-haiku-4-5", "agent-1");
+        await engine.settle();
+
+        expect((await view.claudeRow()).text()).toBe("🤖 Opus 4.5  •  🧠 42%");
+    });
+
     test("redraws every minute", async ($, on) => {
         const engine = new TestEngine($, on);
 

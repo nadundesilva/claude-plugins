@@ -4,7 +4,16 @@ declare module "claude-code" {
             claude: {
                 measuredAt: number;
 
-                model?: string;
+                model?: {
+                    // The model the session is set to, as `$.session.model()`
+                    // reads it.
+                    session?: string;
+
+                    // The model the latest main-loop request went to. It can
+                    // differ from `session` (a model that switches by mode, a
+                    // fallback), so the bar shows it when there is one.
+                    request?: string;
+                };
 
                 contextWindow: {
                     usedPercent?: number;

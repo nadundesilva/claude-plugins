@@ -89,6 +89,10 @@ To test that a hook does not wait on slow work:
 2. Await the event, then `await held.reached`.
 3. The event resolving while the command is still held is the proof. A hook that awaits it makes the test time out.
 
+## Streaming events
+
+`turn.step` is answered by a stub that is an async generator, and the test must read the stream to its end, or the plugin's hook never runs. The stub has to yield a `text` chunk: an `engine` chunk it made up is rejected ("a ref this link never pulled"). `TestEngine.requestModel` does both.
+
 ## Writing tests
 
 When a test changes something, assert the starting value first, then the new one. It reads better, and it stops two wrongs from passing as a right (for example a refresh that never ran, or a value that never changed).

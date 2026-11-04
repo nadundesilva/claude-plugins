@@ -55,6 +55,12 @@ Type-aware ESLint (`projectService`/`project`) was tried and abandoned: a single
 - File map: `plugins/hud/DEVELOPMENT.md`.
 - Code: `plugins/hud/hooks/status-bar/`. `data.ts` reads the engine into a `ClaudeState` and a `WorkspaceState`, refreshed separately, and `render.tsx` draws them.
 
+### Model
+
+`$.session.model()` returns the model the session is set to, not the one a request goes to, and the two can differ. The case verified with a probe mod is `opusplan`, where it reads Sonnet even in plan mode while the request goes to Opus; a fallback model is another, from the `turn.step` docs, and not tested. `turn.start` carries no model, and the model of a main-loop `turn.step` request is the earliest real one. So `hud.claude.model` has two fields, `session` (written by `refreshClaude`) and `request` (written by `noteRequestModel`), and the bar shows `request` when there is one. A subagent's requests are ignored, since they name their own model.
+
+The bar follows a plan-mode switch from the next request, not instantly. `/clear` resets `$.state`, so `request` is gone until the next request too.
+
 ### Look
 
 Icons must be emoji that are wide by default (East Asian Width `W`), never a narrow symbol plus the U+FE0F variation selector (⬆️, 🏷️). Terminals disagree on how many columns that pair takes, which shifts the text after it.

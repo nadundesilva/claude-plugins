@@ -202,6 +202,41 @@ async function readGit(
     };
 }
 
+const emptyClaude = (measuredAt: number): ClaudeState => ({
+    measuredAt,
+    contextWindow: { total: 0 },
+    rateLimit: {},
+});
+
+// `$.session.model()` is the model the session is set to, while the request
+// names the model it really goes to, and the two can differ. So the request's
+// model is kept apart from the session's, and each is written only by its own
+// function. It is not in the flight of `refreshClaude`, which keeps only the
+// latest run, so it cannot replace a refresh waiting there.
+export async function noteRequestModel(
+    $: EngineInterface,
+    model: string,
+): Promise<void> {
+    const now = await $.clock.now();
+    try {
+        await update(
+            $,
+            { plugin: "hud", key: "claude" } as const,
+            (previous): ClaudeState =>
+                previous?.model?.request === model
+                    ? previous
+                    : {
+                          ...(previous ?? emptyClaude(now)),
+                          model: { ...previous?.model, request: model },
+                      },
+        );
+    } catch (error) {
+        // Nothing awaits this, so a failed write would be an unhandled
+        // rejection. The next request writes it again.
+        $.ui.log(`request model failed: ${String(error)}`, { to: "debug" });
+    }
+}
+
 // Settles as `singleFlight` does: during a flight, before the state is written.
 export function refreshClaude($: EngineInterface): Promise<void> {
     return singleFlight($, claudeFlight, async () => {
@@ -250,15 +285,16 @@ export function refreshClaude($: EngineInterface): Promise<void> {
             $,
             { plugin: "hud", key: "claude" } as const,
             (previous): ClaudeState => {
-                const latestModel = model || previous?.model;
+                const latestModel = {
+                    ...previous?.model,
+                    ...(model && { session: model }),
+                };
                 return {
-                    ...(usageFigures ??
-                        previous ?? {
-                            contextWindow: { total: 0 },
-                            rateLimit: {},
-                        }),
+                    ...(usageFigures ?? previous ?? emptyClaude(now)),
                     measuredAt: now,
-                    ...(latestModel && { model: latestModel }),
+                    ...(Object.keys(latestModel).length > 0 && {
+                        model: latestModel,
+                    }),
                 };
             },
         );

@@ -4,7 +4,7 @@ import type {
     SessionStartResult,
     ToolCallResult,
 } from "claude-code";
-import { type Engine, mock } from "claude-code/testing";
+import { type Engine, expect, mock } from "claude-code/testing";
 import { NOW } from "../time";
 import { StatusBarView } from "../views/status-bar-view";
 import type { BaseAspect } from "./aspects/base-aspect";
@@ -72,6 +72,18 @@ export class TestEngine {
         ];
         aspects.forEach((aspect) => aspect.register(on));
 
+        // The engine's own end of a request: a response with nothing in it.
+        on("turn.step", async function* (_$, e) {
+            yield { kind: "text", index: 0, text: "ok" };
+            return {
+                turnId: e.turnId,
+                index: e.index,
+                answer: "ok",
+                toolUses: [],
+                stopReason: "end_turn",
+                usage: null,
+            };
+        });
         on("session.start", (_$, e) => ({ cwd: e.cwd }));
         on("session.measure", (_$, e) => ({ changed: e.changed }));
         on("classic.SessionStart", () => ({}));
@@ -102,6 +114,22 @@ export class TestEngine {
             rateLimits: [],
             changed: ["context"],
         });
+    }
+
+    // A model request of the main loop, or of a subagent when `agentId` is
+    // given, that names `model`.
+    async requestModel(model: string, agentId?: string): Promise<void> {
+        // The hooks run as the stream is read.
+        const stream = this.$.turn.step({
+            turnId: "turn-1",
+            index: 0,
+            model,
+            messageCount: 1,
+            ...(agentId !== undefined && { agentId }),
+        });
+        for await (const chunk of stream) {
+            expect(chunk.kind).toBe("text");
+        }
     }
 
     changeWorkspace(
