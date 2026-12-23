@@ -13,9 +13,9 @@ runs:
     using: composite
     steps:
         - name: Install pnpm and Node.js
-          uses: pnpm/action-setup@v6
+          uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
           with:
-              version: 12
+              version: 12.30.1
               runtime: node@24
               cache: true
               install: false
@@ -31,7 +31,7 @@ runs:
           shell: bash
           env:
               # renovate: datasource=npm depName=@anthropic-ai/claude-code
-              CLAUDE_CODE_VERSION: "2.1.300"
+              CLAUDE_CODE_VERSION: "2.1.353"
           run: |
               curl -fsSL https://claude.ai/install.sh | bash -s -- "$CLAUDE_CODE_VERSION"
               echo "$HOME/.local/bin" >> "$GITHUB_PATH"
