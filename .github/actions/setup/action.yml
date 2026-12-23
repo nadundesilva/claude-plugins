@@ -13,7 +13,7 @@ runs:
     using: composite
     steps:
         - name: Install pnpm and Node.js
-          uses: pnpm/action-setup@v6
+          uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
           with:
               version: 12
               runtime: node@24

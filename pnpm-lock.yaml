@@ -173,31 +173,31 @@ importers:
   .:
     devDependencies:
       '@eslint/js':
-        specifier: ^10.0.1
+        specifier: 10.0.1
         version: 10.0.1(eslint@10.12.0)
       '@tsconfig/strictest':
-        specifier: ^2.0.8
+        specifier: 2.0.8
         version: 2.0.8
       eslint:
-        specifier: ^10.12.0
+        specifier: 10.12.0
         version: 10.12.0
       husky:
-        specifier: ^9.1.7
+        specifier: 9.1.7
         version: 9.1.7
       node:
         specifier: runtime:^24
         version: runtime:24.22.0
       prettier:
-        specifier: ^3.9.10
+        specifier: 3.9.10
         version: 3.9.10
       prettier-plugin-organize-imports:
-        specifier: ^4.3.0
+        specifier: 4.3.0
         version: 4.3.0(prettier@3.9.10)(typescript@6.0.3)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
       typescript-eslint:
-        specifier: ^8.71.2
+        specifier: 8.71.2
         version: 8.71.2(eslint@10.12.0)(typescript@6.0.3)
 
   plugins/hud:
